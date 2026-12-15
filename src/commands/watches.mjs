@@ -106,7 +106,7 @@ export async function list(_ctx, args) {
       now: unit === "percent" ? pctColoured(r.percentChange24h) : money(r.price, r.quote),
       gap: r.gapPct === null ? c.dim("—") : gapLabel(r),
       trend: c.dim(sparkline(series, 14)),
-      state: statePill(r.state, r.outcome),
+      state: statePill(r.state, r.outcome, { checked: Boolean(r.lastCheckedAt) }),
       fired: r.firedCount ? `${r.firedCount}× ${c.dim(relTime(r.lastFiredAt))}` : c.dim("never"),
     };
   });

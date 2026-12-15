@@ -130,8 +130,12 @@ export function sparkline(values, width = 20) {
   return points.map((v) => blocks[Math.min(7, Math.floor(((v - min) / (max - min)) * 7.999))]).join("");
 }
 
-export function statePill(state, outcome) {
+export function statePill(state, outcome, { checked = true } = {}) {
   if (outcome === "disabled") return c.dim("paused");
+  // A watch added a minute ago has no price because nothing has run yet, which
+  // is not a warning. The dashboard already drew this distinction; the table
+  // was still calling a brand-new watch broken.
+  if (outcome === "stale" && !checked) return c.dim("not checked yet");
   if (outcome === "stale") return c.yellow(`${sym.warn} no price`);
   if (outcome === "hold") return c.yellow(`${sym.warn} cooling`);
   if (state === "triggered") return c.magenta(`${sym.bell} triggered`);
