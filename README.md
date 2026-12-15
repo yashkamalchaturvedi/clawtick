@@ -19,10 +19,13 @@ Try the dashboard with no account and no key:
 clawtick serve --demo
 ```
 
-There is a hosted copy of that same screen at **[clawtick.netlify.app](https://clawtick.netlify.app)** —
-the real rules engine running in the page over an invented price walk, with no
-vault, no key and no network calls. [`docs/sample-alerts.md`](docs/sample-alerts.md)
-is what it produced.
+That same screen hosts as static files — the real rules engine running in the
+page over an invented price walk, with no vault, no key and no network calls:
+
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/yashkamalchaturvedi/clawtick)
+
+[`docs/sample-alerts.md`](docs/sample-alerts.md) is what that run produced: the
+log, one record in full, and why 69 threshold crossings became 27 alerts.
 
 ## What it is
 
