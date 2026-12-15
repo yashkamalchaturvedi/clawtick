@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="clawtick">
+  <title>clawtick</title>
+  <rect width="32" height="32" rx="7" fill="#191919"/>
+  <path d="M5 21.5 L11 21.5 L14.5 12 L18 24 L21.5 17 L27 17" fill="none" stroke="#338ced" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="27" cy="17" r="2.6" fill="#338ced" stroke="#191919" stroke-width="1.6"/>
+</svg>

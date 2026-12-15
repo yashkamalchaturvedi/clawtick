@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>clawtick</title>
+    <meta name="description" content="Crypto price alerts with the API key kept in a 1Claw vault." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-palette="#257de0,#0aac23,#fbb315,#dc3c3d">
+    <a class="skip" href="#watches">Skip to the watch list</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <img src="logo.svg" alt="" width="26" height="26" />
+        <div>
+          <h1>clawtick</h1>
+          <p class="tagline">price alerts · key in the vault</p>
+        </div>
+        <span class="badge" id="mode-badge" hidden>demo data</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="next" id="next-check">
+          <span class="next-label">next check</span>
+          <strong id="next-check-value">—</strong>
+        </div>
+        <button class="button primary" id="check-now" type="button">Check now</button>
+      </div>
+    </header>
+
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <main>
+      <section class="panel alerts-panel" aria-labelledby="alerts-h">
+        <div class="panel-head">
+          <h2 id="alerts-h">Alerts</h2>
+          <div class="panel-actions">
+            <span class="muted" id="alerts-count">—</span>
+            <div class="chips" id="alert-filter" role="group" aria-label="Filter alerts">
+              <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+              <button class="chip" type="button" data-filter="unseen" aria-pressed="false">Unacknowledged</button>
+            </div>
+          </div>
+        </div>
+        <ol class="alert-list" id="alert-list"></ol>
+        <p class="empty" id="alerts-empty" hidden>
+          Nothing has crossed a threshold yet. Alerts appear here the moment a watch fires — this page
+          is the delivery channel, which is why the agent needs no credential for anything else.
+        </p>
+      </section>
+
+      <section class="panel" id="watches" aria-labelledby="watches-h">
+        <div class="panel-head">
+          <h2 id="watches-h">Watches</h2>
+          <div class="panel-actions">
+            <span class="muted" id="watch-counts">—</span>
+            <button class="button ghost" id="toggle-table" type="button" aria-pressed="false">Price table</button>
+            <button class="button ghost" id="toggle-add" type="button" aria-expanded="false">Add watch</button>
+          </div>
+        </div>
+
+        <form class="add-form" id="add-form" hidden>
+          <div class="field">
+            <label for="f-symbol">Symbol</label>
+            <input id="f-symbol" name="symbol" placeholder="BTC" autocomplete="off" spellcheck="false" required />
+          </div>
+          <div class="field">
+            <label for="f-rule">Fires when it</label>
+            <select id="f-rule" name="rule">
+              <option value="above">rises above</option>
+              <option value="below">falls below</option>
+              <option value="up">is up more than (24h)</option>
+              <option value="down">is down more than (24h)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-threshold"><span id="f-threshold-label">Price</span></label>
+            <input id="f-threshold" name="threshold" inputmode="decimal" placeholder="60000" required />
+          </div>
+          <div class="field narrow">
+            <label for="f-cooldown">Cooldown (min)</label>
+            <input id="f-cooldown" name="cooldownMinutes" inputmode="numeric" value="60" />
+          </div>
+          <div class="field wide">
+            <label for="f-note">Note</label>
+            <input id="f-note" name="note" placeholder="why you are watching this" autocomplete="off" />
+          </div>
+          <div class="field actions">
+            <button class="button primary" type="submit">Add</button>
+          </div>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </form>
+
+        <div class="watch-list" id="watch-list"></div>
+        <p class="empty" id="watches-empty" hidden>No watches yet. Add one above.</p>
+
+        <div class="table-view" id="table-view" hidden>
+          <h3>Recent prices</h3>
+          <p class="muted">The numbers behind the sparklines, newest first.</p>
+          <div class="table-scroll" id="table-scroll"></div>
+        </div>
+      </section>
+
+      <aside class="rail">
+        <section class="panel card" aria-labelledby="vault-h">
+          <h2 id="vault-h">1Claw</h2>
+          <dl class="kv" id="vault-kv"></dl>
+          <p class="muted small" id="vault-detail"></p>
+        </section>
+
+        <section class="panel card" aria-labelledby="sched-h">
+          <h2 id="sched-h">Schedule</h2>
+          <dl class="kv" id="sched-kv"></dl>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="activity" aria-labelledby="activity-h">
+      <h2 id="activity-h">Activity</h2>
+      <p class="muted small">Every call this page made. In demo mode they are marked <code>[simulated]</code> and no socket is opened.</p>
+      <ol id="activity-list" class="trace"></ol>
+    </footer>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

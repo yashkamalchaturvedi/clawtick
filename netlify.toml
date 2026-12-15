@@ -1,0 +1,9 @@
+# Hosts the demo dashboard only: static files, no vault, no credentials, no
+# functions. The real dashboard is local-only by design; see the README.
+
+[build]
+  command = "node build-static.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"

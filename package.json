@@ -1,0 +1,37 @@
+{
+  "name": "clawtick",
+  "version": "1.0.0",
+  "description": "A crypto price-alert agent whose CoinMarketCap key lives in the 1Claw vault, never on disk",
+  "type": "module",
+  "bin": {
+    "clawtick": "bin/clawtick.mjs"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@1claw/sdk": "^0.63.20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node build-static.mjs",
+    "demo": "node bin/clawtick.mjs serve --demo --open",
+    "docs": "node scripts/sample-alerts.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yashkamalchaturvedi/clawtick.git"
+  },
+  "homepage": "https://github.com/yashkamalchaturvedi/clawtick#readme",
+  "keywords": [
+    "1claw",
+    "price-alerts",
+    "coinmarketcap",
+    "crypto",
+    "secrets",
+    "vault",
+    "monitoring",
+    "cli"
+  ]
+}

@@ -1,0 +1,351 @@
+/* clawtick dashboard.
+   Colours are the validated reference palette: one series hue for the price
+   line, the fixed status four for watch state, and text tokens for every
+   number. Dark mode is its own set of steps against the dark surface, not an
+   inversion. No gradients, no shadows, no icon packs. */
+
+:root {
+  color-scheme: light dark;
+
+  --plane: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --hairline: #e7e7e7;
+  --axis: #c2c2c2;
+  --ring: rgba(11, 11, 11, 0.1);
+
+  /* One series hue for the price line, three of the fixed status four for
+     watch state. The fourth (serious, #f18a59) is left out on purpose: beside
+     warning it measures ΔE 12.1 to normal vision, under the 15 floor. Status
+     here never carries meaning by hue alone — every pill prints its word. */
+  --series: #257de0;      /* the price line: categorical slot 1, light step */
+  --good: #0aac23;        /* armed */
+  --warning: #fbb315;     /* triggered */
+  --critical: #dc3c3d;    /* no price from the feed */
+  --up: #006c10;          /* delta up, as text */
+  --down: #dc3c3d;        /* delta down, as text */
+
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --plane: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --hairline: #303030;
+    --axis: #474747;
+    --ring: rgba(255, 255, 255, 0.1);
+
+    --series: #338ced;
+    --up: #53c556;
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* A display rule on a class must not beat the UA's hidden attribute. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--plane);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+h1 { font-size: 17px; }
+h2 { font-size: 14px; }
+h3 { font-size: 13px; }
+
+.muted { color: var(--ink-2); }
+.small { font-size: 12.5px; }
+code { font-family: var(--mono); font-size: 0.92em; }
+
+.skip {
+  position: absolute; left: -9999px; top: 0; z-index: 10;
+  background: var(--surface); color: var(--ink); padding: 8px 12px; border: 1px solid var(--hairline);
+}
+.skip:focus { left: 8px; top: 8px; }
+
+:focus-visible { outline: 2px solid var(--series); outline-offset: 2px; }
+
+/* ── top bar ───────────────────────────────────────────────────────────── */
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+  position: sticky; top: 0; z-index: 5;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { border-radius: 6px; }
+.tagline { margin: 0; font-size: 12px; color: var(--ink-2); }
+.badge {
+  margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em;
+  color: #0b0b0b; background: var(--warning);
+}
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.next { text-align: right; font-variant-numeric: tabular-nums; }
+.next-label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
+.next strong { font-size: 15px; font-weight: 600; }
+
+.button {
+  font: inherit; font-size: 13.5px; font-weight: 500;
+  padding: 7px 13px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--hairline); background: var(--surface); color: var(--ink);
+}
+.button:hover { border-color: var(--axis); }
+.button.primary { background: var(--series); border-color: var(--series); color: #ffffff; }
+.button.primary:hover { filter: brightness(1.06); }
+.button.ghost { background: transparent; }
+.button[aria-pressed="true"] { border-color: var(--series); color: var(--series); }
+.button:disabled { opacity: 0.55; cursor: progress; }
+.button.tiny { padding: 3px 9px; font-size: 12.5px; }
+
+.notice {
+  margin: 0; padding: 10px 20px;
+  background: var(--surface); border-bottom: 1px solid var(--critical);
+  color: var(--critical); font-size: 13.5px;
+}
+.notice[data-kind="info"] { color: var(--ink-2); border-bottom-color: var(--hairline); }
+
+/* ── layout ────────────────────────────────────────────────────────────── */
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+  grid-template-areas: "alerts rail" "watches rail";
+  gap: 16px;
+  padding: 16px 20px 20px;
+  align-items: start;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.alerts-panel { grid-area: alerts; }
+#watches { grid-area: watches; }
+.rail { grid-area: rail; display: grid; gap: 16px; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 14px 16px 16px;
+}
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--hairline);
+}
+.panel-actions { display: flex; align-items: center; gap: 10px; font-size: 12.5px; flex-wrap: wrap; }
+
+/* One row of chips, one of them always on: a filter you can read at a glance
+   beats a checkbox whose label you have to finish reading to know the state. */
+.chips { display: flex; gap: 4px; padding: 2px; background: var(--plane); border-radius: 999px; }
+.chip {
+  font: inherit; font-size: 12.5px; font-weight: 500; line-height: 1.5;
+  padding: 3px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid transparent; background: transparent; color: var(--ink-2);
+}
+.chip:hover { color: var(--ink); }
+.chip[aria-pressed="true"] {
+  background: var(--surface); border-color: var(--hairline); color: var(--ink);
+}
+
+.empty { color: var(--ink-2); font-size: 13.5px; margin: 6px 0 2px; max-width: 62ch; }
+
+/* ── alerts ────────────────────────────────────────────────────────────── */
+
+.alert-list {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 1px;
+  background: var(--hairline);
+  /* The log can be long; the panel keeps its share of the page either way. */
+  max-height: 340px; overflow-y: auto;
+}
+.alert-list:empty { background: none; }
+.alert {
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 2px 11px; align-items: start;
+  padding: 10px 2px;
+}
+.alert-body { min-width: 0; }
+/* The kind on the left, the time hard right: the pair reads as one line of
+   metadata above the sentence, the way every notification list does it. */
+.alert-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.alert-kind {
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--ink-2);
+}
+.alert-when, .alert-read { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.alert-read { align-self: center; }
+.alert-what { margin: 1px 0 0; }
+.alert-what strong { font-weight: 600; }
+.alert-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.alert.unseen .alert-kind::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--warning); margin-right: 6px; vertical-align: 0.1em;
+}
+.alert.seen { opacity: 0.62; }
+.alert.seen .asset-chip { opacity: 0.8; }
+
+/* The leading monogram. Neutral, not a coloured coin badge: nothing on this
+   page is encoded by which asset a row is about. */
+.asset-chip {
+  display: inline-grid; place-items: center; flex: none;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--plane); border: 1px solid var(--hairline);
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: -0.02em;
+  color: var(--ink-2);
+}
+
+/* ── watch rows ────────────────────────────────────────────────────────── */
+
+.watch-list { display: grid; gap: 1px; background: var(--hairline); }
+.watch-list:empty { background: none; }
+
+.watch {
+  background: var(--surface);
+  display: grid;
+  /* The name and the sparkline flex; the figures, the state and the buttons
+     take what they need, so the row never pushes past its panel. */
+  grid-template-columns: minmax(120px, 1.4fr) minmax(104px, auto) minmax(84px, 1fr) minmax(104px, auto) auto;
+  gap: 12px; align-items: center;
+  padding: 11px 2px;
+}
+.watch.paused { opacity: 0.6; }
+
+.watch-name { min-width: 0; display: flex; align-items: center; gap: 10px; }
+.watch-naming { min-width: 0; }
+.watch-sym { font-weight: 600; letter-spacing: -0.01em; }
+.watch-rule { display: block; font-size: 12.5px; color: var(--ink-2); }
+.watch-note { display: block; font-size: 12px; color: var(--ink-2); font-style: italic; }
+
+.watch-figures { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.watch-price { display: block; font-weight: 600; }
+.watch-delta { display: block; font-size: 12.5px; }
+.delta-up { color: var(--up); }
+.delta-down { color: var(--down); }
+
+.watch-gap { display: block; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.watch-spark { min-width: 0; }
+.watch-state { display: grid; gap: 4px; justify-items: start; }
+.watch-state .watch-gap { text-align: left; white-space: nowrap; }
+
+/* Progress to the threshold. 4px track, rounded data-end, anchored to the
+   left; the fill repeats the row's state colour, which the pill above it has
+   already spelled out in words, so the bar never carries meaning alone. */
+.meter {
+  width: 100%; max-width: 116px; height: 4px; border-radius: 999px;
+  background: var(--hairline); overflow: hidden;
+}
+.meter > i { display: block; height: 100%; border-radius: 999px; background: var(--dot, var(--axis)); }
+.watch-state[data-state="armed"] { --dot: var(--good); }
+.watch-state[data-state="triggered"] { --dot: var(--warning); }
+.watch-state[data-state="cooling"] { --dot: var(--axis); }
+.watch-state[data-state="stale"] { --dot: var(--critical); }
+.watch-state[data-state="paused"] { --dot: var(--axis); }
+
+.spark { display: block; width: 100%; height: 36px; }
+.spark-line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark-dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
+.spark-threshold { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+.spark-empty { font-size: 11px; fill: var(--ink-2); }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12.5px; font-weight: 500; white-space: nowrap;
+}
+.pill::before {
+  content: ""; width: 8px; height: 8px; border-radius: 2px; flex: none;
+  background: var(--dot, var(--ink-2));
+}
+.pill-armed { --dot: var(--good); }
+.pill-triggered { --dot: var(--warning); }
+.pill-cooling { --dot: var(--axis); color: var(--ink-2); }
+.pill-stale { --dot: var(--critical); }
+.pill-paused { --dot: var(--axis); color: var(--ink-2); }
+
+.watch-actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+/* ── add form ──────────────────────────────────────────────────────────── */
+
+.add-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px 12px; align-items: end;
+  padding: 12px; margin-bottom: 12px;
+  border: 1px solid var(--hairline); border-radius: 8px;
+}
+.field { display: grid; gap: 4px; min-width: 0; }
+.field.wide { grid-column: span 2; }
+.field.actions { align-self: end; }
+.field label { font-size: 12px; color: var(--ink-2); }
+input, select {
+  font: inherit; font-size: 13.5px;
+  padding: 7px 9px; border-radius: 7px;
+  border: 1px solid var(--hairline); background: var(--plane); color: var(--ink);
+  min-width: 0;
+}
+.form-error { grid-column: 1 / -1; margin: 0; color: var(--critical); font-size: 13px; }
+
+/* ── key/value lists ───────────────────────────────────────────────────── */
+
+.kv { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; font-size: 13px; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kv dd.ok { color: var(--up); }
+.kv dd.no { color: var(--critical); }
+
+/* ── table view (the accessible twin of the sparklines) ────────────────── */
+
+.table-view { margin-top: 16px; border-top: 1px solid var(--hairline); padding-top: 12px; }
+.table-scroll { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 4px 10px; border-bottom: 1px solid var(--hairline); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th { color: var(--ink-2); font-weight: 500; }
+
+/* ── activity strip ────────────────────────────────────────────────────── */
+
+.activity {
+  border-top: 1px solid var(--hairline);
+  background: var(--surface);
+  padding: 12px 20px 16px;
+}
+.trace {
+  list-style: none; margin: 8px 0 0; padding: 0;
+  font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+  max-height: 124px; overflow-y: auto;
+}
+.trace li { padding: 1px 0; overflow-wrap: anywhere; }
+.trace li::before { content: "› "; color: var(--axis); }
+.trace .sim { font-style: italic; }
+
+@media (max-width: 1080px) {
+  main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "alerts" "watches" "rail"; }
+  .rail { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .watch { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name figures" "spark spark" "state actions"; }
+  .watch-name { grid-area: name; }
+  .watch-figures { grid-area: figures; }
+  .watch-spark { grid-area: spark; }
+  .watch-state { grid-area: state; }
+  .watch-actions { grid-area: actions; align-self: center; }
+  .meter { max-width: 160px; }
+  .alert { grid-template-columns: auto minmax(0, 1fr); }
+  .alert > .button, .alert-read { grid-column: 2; justify-self: start; margin-top: 4px; }
+  .topbar { flex-wrap: wrap; }
+}

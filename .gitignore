@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.1claw/
+.clawtick/
+.DS_Store
+*.log
