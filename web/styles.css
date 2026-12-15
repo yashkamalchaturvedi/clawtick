@@ -250,6 +250,29 @@ main {
   background: var(--hairline); overflow: hidden;
 }
 .meter > i { display: block; height: 100%; border-radius: 999px; background: var(--dot, var(--axis)); }
+/* 5% steps, so the fill needs no inline style and the page can be served under
+   a style-src that forbids one. m1 is the smallest visible nub. */
+.meter > i.m0 { width: 0%; }
+.meter > i.m1 { width: 5%; }
+.meter > i.m2 { width: 10%; }
+.meter > i.m3 { width: 15%; }
+.meter > i.m4 { width: 20%; }
+.meter > i.m5 { width: 25%; }
+.meter > i.m6 { width: 30%; }
+.meter > i.m7 { width: 35%; }
+.meter > i.m8 { width: 40%; }
+.meter > i.m9 { width: 45%; }
+.meter > i.m10 { width: 50%; }
+.meter > i.m11 { width: 55%; }
+.meter > i.m12 { width: 60%; }
+.meter > i.m13 { width: 65%; }
+.meter > i.m14 { width: 70%; }
+.meter > i.m15 { width: 75%; }
+.meter > i.m16 { width: 80%; }
+.meter > i.m17 { width: 85%; }
+.meter > i.m18 { width: 90%; }
+.meter > i.m19 { width: 95%; }
+.meter > i.m20 { width: 100%; }
 .watch-state[data-state="armed"] { --dot: var(--good); }
 .watch-state[data-state="triggered"] { --dot: var(--warning); }
 .watch-state[data-state="cooling"] { --dot: var(--axis); }

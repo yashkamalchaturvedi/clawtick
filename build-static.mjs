@@ -103,11 +103,9 @@ const footer = `
 `;
 html = html.replace("  </body>", `${footer}  </body>`);
 
-// The one line that turns the dashboard into its own backend.
-html = html.replace(
-  '<script type="module" src="app.js"></script>',
-  '<script>window.__CLAWTICK_STATIC__ = true;</script>\n    <script type="module" src="app.js"></script>',
-);
+// The one attribute that turns the dashboard into its own backend. An
+// attribute rather than an inline script, so the page needs no 'unsafe-inline'.
+html = html.replace('<html lang="en">', '<html lang="en" data-clawtick="static">');
 await writeFile(join(out, "index.html"), html);
 
 // ── the hosted build's own styles ───────────────────────────────────────────
@@ -211,7 +209,7 @@ await writeFile(
 await writeFile(
   join(out, "_headers"),
   `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

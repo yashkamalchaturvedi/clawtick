@@ -7,3 +7,4 @@ dist/
 .clawtick/
 .DS_Store
 *.log
+.netlify/

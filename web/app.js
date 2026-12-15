@@ -5,7 +5,9 @@
 //   • the demo backend imported straight into the page (the static build),
 //     which is why `clawtick serve --demo` and the hosted demo behave alike.
 
-const STATIC = Boolean(window.__CLAWTICK_STATIC__);
+// Set by build-static.mjs on <html>, not by an inline script: the hosted build
+// serves `script-src 'self'`, and one flag is not worth 'unsafe-inline'.
+const STATIC = document.documentElement.dataset.clawtick === "static";
 const token = new URLSearchParams(location.search).get("t") ?? "";
 
 const $ = (id) => document.getElementById(id);
@@ -199,10 +201,12 @@ function meter(gapPct, isPercent) {
   const track = el("div", "meter");
   track.setAttribute("aria-hidden", "true"); // the caption beside it says the same thing
   track.title = `Fills over the last ${span}${unit} of approach; full at the threshold.`;
-  const fill = el("i", null);
-  // A fraction above zero but below a pixel would read as "not watching".
-  fill.style.width = fraction === 0 ? "0" : `${Math.max(fraction * 100, 3).toFixed(1)}%`;
-  track.append(fill);
+  // A class rather than an inline width: the hosted build serves
+  // `style-src 'self'` with no 'unsafe-inline', and a security story that has
+  // to be relaxed for a progress bar was not much of one. 5% steps on a 116px
+  // track is ~6px of granularity, which is finer than the eye reads anyway.
+  const step = fraction === 0 ? 0 : Math.max(Math.round(fraction * 20), 1);
+  track.append(el("i", `m${step}`));
   return track;
 }
 

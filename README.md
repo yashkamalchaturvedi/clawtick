@@ -19,11 +19,13 @@ Try the dashboard with no account and no key:
 clawtick serve --demo
 ```
 
-That same screen hosts as static files — the real rules engine running in the
-page over an invented price walk, with no vault, no key and no network calls:
+Or open the hosted copy, which needs nothing at all:
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/yashkamalchaturvedi/clawtick)
+### → **[clawtick.netlify.app](https://clawtick.netlify.app)**
 
+That is the real screen with the real rules engine running in the page over an
+invented price walk — no vault, no key, and `connect-src 'none'` in the headers,
+so it could not call out if something in it tried.
 [`docs/sample-alerts.md`](docs/sample-alerts.md) is what that run produced: the
 log, one record in full, and why 69 threshold crossings became 27 alerts.
 
@@ -278,7 +280,10 @@ build refuses to copy a module that imports a `node:` built-in, which is what
 keeps the engine honestly browser-safe rather than browser-safe by habit. There
 are no serverless functions and no environment variables, and `dist/_headers`
 sets `connect-src 'none'`, so the hosted page could not call out if something in
-it tried. Netlify builds it from [`netlify.toml`](netlify.toml).
+it tried — not even `style-src 'unsafe-inline'`, which is why the meter fill is a
+quantised class rather than an inline width. Netlify builds it from
+[`netlify.toml`](netlify.toml), and injects its own free-tier badge script into
+the served HTML; everything in `web/` is still first-party.
 
 ## Licence
 
