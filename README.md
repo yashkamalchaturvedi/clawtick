@@ -286,7 +286,9 @@ quantised class rather than an inline width. Netlify builds it from
 [`netlify.toml`](netlify.toml), and injects its own free-tier badge script into
 the served HTML; everything in `web/` is still first-party.
 
-`npm run deploy` builds and uploads in one step. It shells out to the Netlify
+A push to `main` is enough: Netlify is linked to this repository and rebuilds
+from `netlify.toml` on its own. `npm run deploy` is the manual path for when you
+want to see a change hosted without committing it. It shells out to the Netlify
 CLI through `npx`, pinned to a major version — a 200MB devDependency for a
 command run by one person is not a trade worth making, and nothing else in this
 project needs a build tool.
