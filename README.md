@@ -267,9 +267,10 @@ machine-readable view.
 | `scripts/serve-dist.mjs` | previews `dist/` locally under the headers Netlify will serve it with |
 
 ```bash
-npm test     # 34 tests, no network
-npm run docs # regenerate docs/sample-alerts.md
-npm run build && node scripts/serve-dist.mjs   # the hosted demo, locally
+npm test        # 34 tests, no network
+npm run docs    # regenerate docs/sample-alerts.md
+npm run preview # build the hosted demo and serve it locally, under its real headers
+npm run deploy  # build and push it to Netlify (needs the site owner's login)
 ```
 
 ### The hosted demo
@@ -284,6 +285,11 @@ it tried — not even `style-src 'unsafe-inline'`, which is why the meter fill i
 quantised class rather than an inline width. Netlify builds it from
 [`netlify.toml`](netlify.toml), and injects its own free-tier badge script into
 the served HTML; everything in `web/` is still first-party.
+
+`npm run deploy` builds and uploads in one step. It shells out to the Netlify
+CLI through `npx`, pinned to a major version — a 200MB devDependency for a
+command run by one person is not a trade worth making, and nothing else in this
+project needs a build tool.
 
 ## Licence
 

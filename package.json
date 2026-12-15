@@ -16,6 +16,8 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "build": "node build-static.mjs",
+    "preview": "node build-static.mjs && node scripts/serve-dist.mjs",
+    "deploy": "node build-static.mjs && npx -y netlify-cli@27 deploy --prod --dir dist",
     "demo": "node bin/clawtick.mjs serve --demo --open",
     "docs": "node scripts/sample-alerts.mjs"
   },
